@@ -26,7 +26,7 @@ They are written to be **concise** (token-efficient) and **actionable** (the age
 ### 1. Clone this repository
 
 ```bash
-git clone https://github.com/MasbyMedia/agentskills.git
+git clone https://github.com/joshuaify/agentskills.git
 cd agentskills
 ```
 
@@ -167,5 +167,5 @@ ln -sf /path/to/agentskills/ndpc-ndpa-compliance ~/.cursor/skills/ndpc-ndpa-comp
 
 ## Maintainer
 
-Built and maintained by [MasbyMedia](https://github.com/MasbyMedia).  
+Built and maintained by [joshuaify](https://github.com/joshuaify).  
 Questions and skill requests: open an issue or PR.
