@@ -17,9 +17,11 @@ Thank you for helping grow this library. High-quality skills save every develope
 ## Pull request checklist
 
 - [ ] New folder `skill-name/` with `SKILL.md` (YAML frontmatter: `name`, `description`)
+- [ ] Directory name matches `name` in frontmatter (required by Claude Code and Antigravity)
 - [ ] `description` is third-person, includes **what** + **when** (trigger keywords)
 - [ ] `SKILL.md` stays under ~500 lines; overflow goes to `reference.md` or `templates/`
 - [ ] README **Skill catalog** table updated
+- [ ] Install script tested on at least one path (`scripts/install-skill.sh <skill> --all --global`)
 - [ ] No Windows-style paths in skill bodies (`scripts/foo.sh` not `scripts\foo.sh`)
 - [ ] No time-sensitive “before August 2025” guidance without an “old patterns” section
 
