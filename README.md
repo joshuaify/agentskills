@@ -144,6 +144,7 @@ One commit under `.agents/skills/` can serve Antigravity, Windsurf, and other ag
 | Skill | Triggers | What it does |
 |-------|----------|--------------|
 | [**ndpc-ndpa-compliance**](./ndpc-ndpa-compliance/) | NDPC, NDPA, privacy notice, DPIA, DPO, consent, cookies, breach notification | Nigeria Data Protection Act (2023) compliance: privacy notices, registration consent, cookie banners, DPO config, DPIA/DPA/breach templates |
+| [**ui-polish**](./ui-polish/) | Polish a UI, feels cheap or flat, button states, loading feedback, undo, press effect, haptics, micro-interactions, bottom sheet | Audits and refines the feel of any front end without a redesign: radii, states, undo, press feedback, motion, libraries. Web, React Native and Flutter references |
 
 *More skills will be added here as the library grows.*
 

@@ -1,0 +1,102 @@
+/* Map these to the project's own tokens. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press-ms: 120ms;
+  --popover-ms: 180ms;
+  --accent: #0b6e8f;
+  --accent-deep: #074a61;
+  --danger: #b3261e;
+}
+
+/* Nested radius. Add the border width to --gap if the card has a border. */
+.card {
+  --radius: 24px;
+  --gap: 8px;
+  border-radius: var(--radius);
+  padding: var(--gap);
+}
+.card__inner {
+  border-radius: max(0px, calc(var(--radius) - var(--gap)));
+}
+
+/* The button is the hit area and never moves. The face moves. */
+.btn {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 12px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.btn__face {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: inherit;
+  background: var(--accent);
+  color: #fff;
+  transition:
+    transform var(--press-ms) var(--ease-out),
+    box-shadow var(--press-ms) var(--ease-out),
+    background-color 150ms linear;
+}
+@media (hover: hover) {
+  .btn:hover .btn__face { filter: brightness(1.08); }
+}
+.btn[aria-disabled="true"] { cursor: progress; }
+
+/* Press style A: scale */
+.btn:active:not([aria-disabled="true"]) .btn__face { transform: scale(0.97); }
+
+/* Press style B: physical. Travel always equals shadow depth. */
+.btn--physical { --depth: 5px; padding-bottom: var(--depth); }
+.btn--physical .btn__face { box-shadow: 0 var(--depth) 0 var(--accent-deep); }
+.btn--physical:active:not([aria-disabled="true"]) .btn__face {
+  transform: translateY(var(--depth));
+  box-shadow: 0 0 0 var(--accent-deep);
+}
+
+/* All labels share one cell, so the width never changes. */
+.btn__label { grid-area: 1 / 1; visibility: hidden; }
+.btn:not([data-state]) [data-for="idle"],
+.btn[data-state="idle"] [data-for="idle"],
+.btn[data-state="loading"] [data-for="loading"],
+.btn[data-state="success"] [data-for="success"],
+.btn[data-state="error"] [data-for="error"] { visibility: visible; }
+.btn[data-state="error"] .btn__face { background: var(--danger); }
+
+/* Popover. Set --origin to the corner nearest the trigger. */
+.popover {
+  transform-origin: var(--origin, top right);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.95);
+  transition:
+    opacity var(--popover-ms) var(--ease-out),
+    transform var(--popover-ms) var(--ease-out),
+    visibility 0s linear var(--popover-ms);
+}
+.popover[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* Reduced motion removes movement and keeps colour and opacity. */
+@media (prefers-reduced-motion: reduce) {
+  .btn__face { transition: background-color 150ms linear; }
+  .btn:active:not([aria-disabled="true"]) .btn__face {
+    transform: none;
+    filter: brightness(0.9);
+  }
+  .popover, .popover[data-open] { transform: none; }
+}
