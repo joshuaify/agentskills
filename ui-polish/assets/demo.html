@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI polish demo</title>
+<link rel="stylesheet" href="polish.css">
+<style>
+  body { margin: 0; background: #eef3f5; color: #14242b; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 420px; margin: 0 auto; padding: 32px 16px; display: grid; gap: 20px; }
+  h1 { font-size: 22px; margin: 0; }
+  .card { background: #fff; box-shadow: 0 1px 3px rgb(20 36 43 / .15); }
+  .card__inner { background: #d8ebf1; padding: 20px; }
+  .count { font-size: 40px; font-weight: 700; line-height: 1.1; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .note { min-height: 24px; margin: 0; }
+  .menu-wrap { position: relative; justify-self: end; }
+  .popover { position: absolute; right: 0; top: calc(100% + 8px); background: #fff; padding: 8px;
+    border-radius: 16px; box-shadow: 0 8px 30px rgb(20 36 43 / .2); width: 180px; z-index: 1; }
+  .popover button { width: 100%; min-height: 44px; border: 0; background: none; font: inherit;
+    text-align: left; padding: 0 12px; border-radius: 8px; }
+  .popover button:hover { background: #eef3f5; }
+  .link { border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent);
+    min-height: 44px; padding: 0 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <div class="row" style="justify-content:space-between">
+    <h1>Water today</h1>
+    <div class="menu-wrap">
+      <button class="link" id="menu-trigger" aria-expanded="false" aria-controls="menu">Options</button>
+      <div class="popover" id="menu" style="--origin: top right">
+        <button type="button">Change goal</button>
+        <button type="button">View history</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card"><div class="card__inner">
+    <div class="count"><span id="count">3</span> glasses</div>
+  </div></div>
+
+  <div class="row">
+    <button class="btn btn--physical" id="add" type="button"><span class="btn__face">Add a glass</span></button>
+    <button class="link" id="undo" type="button" hidden>Undo</button>
+  </div>
+
+  <div class="row">
+    <button class="btn" id="save" type="button">
+      <span class="btn__face">
+        <span class="btn__label" data-for="idle">Save day</span>
+        <span class="btn__label" data-for="loading">Saving...</span>
+        <span class="btn__label" data-for="success">Saved</span>
+        <span class="btn__label" data-for="error">Try again</span>
+      </span>
+    </button>
+    <label><input type="checkbox" id="fail"> Make the next save fail</label>
+  </div>
+  <p class="note" id="status" role="status"></p>
+</main>
+
+<script type="module">
+  import { bindAction } from './action-button.js';
+  const $ = (id) => document.getElementById(id);
+  let count = 3;
+  let undoTimer;
+  window.requests = 0;
+
+  const draw = () => { $('count').textContent = count; };
+  const startTimer = () => { clearTimeout(undoTimer); undoTimer = setTimeout(hideUndo, 6000); };
+  function hideUndo() {
+    if (document.activeElement === $('undo')) $('add').focus();
+    $('undo').hidden = true;
+  }
+
+  $('add').addEventListener('click', () => {
+    count += 1; draw();
+    navigator.vibrate?.(10);
+    $('status').textContent = `Glass added. ${count} today.`;
+    $('undo').hidden = false;
+    startTimer();
+  });
+  $('undo').addEventListener('click', () => {
+    count -= 1; draw();
+    $('status').textContent = `Glass removed. ${count} today.`;
+    clearTimeout(undoTimer); hideUndo();
+  });
+  for (const e of ['pointerenter', 'focus']) $('undo').addEventListener(e, () => clearTimeout(undoTimer));
+  for (const e of ['pointerleave', 'blur']) $('undo').addEventListener(e, startTimer);
+
+  bindAction($('save'), async () => {
+    window.requests += 1;
+    await new Promise((r) => setTimeout(r, 700));
+    if ($('fail').checked) { $('fail').checked = false; throw new Error('demo'); }
+  }, {
+    status: $('status'),
+    messages: {
+      loading: 'Saving your day.',
+      success: 'Day saved.',
+      error: 'Could not save. Your entries are still here. Check your connection and try again.',
+    },
+  });
+
+  const toggle = (open) => {
+    $('menu').toggleAttribute('data-open', open);
+    $('menu-trigger').setAttribute('aria-expanded', String(open));
+  };
+  $('menu-trigger').addEventListener('click', () => toggle(!$('menu').hasAttribute('data-open')));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('menu').hasAttribute('data-open')) { toggle(false); $('menu-trigger').focus(); }
+  });
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.menu-wrap')) toggle(false); });
+</script>
+</body>
+</html>
